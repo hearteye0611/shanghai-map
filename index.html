@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>상하이 지도(Amap) 한국어 도우미</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #182230;
+      --muted: #5e6c84;
+      --primary: #1677ff;
+      --primary-hover: #0958d9;
+      --accent: #00b96b;
+      --border: #e2e8f0;
+      --chip-bg: #eef4ff;
+      --chip-text: #165dff;
+      --danger: #ff4d4f;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fafcff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-mic {
+      min-width: 50px;
+      background: #eef4ff;
+      color: var(--primary);
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-mic.listening {
+      background: var(--danger);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 77, 79, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 77, 79, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 77, 79, 0); }
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .result-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-copy {
+      padding: 12px 14px;
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .mode-btn {
+      padding: 10px 8px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .mode-btn.active {
+      background: #eef4ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .action-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-amap {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .btn-amap-native {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .guide-item {
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .guide-zh {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .history-item span:last-child {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .clear-link {
+      background: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🇨🇳 상하이(上海) 지도 한국어 도우미</h1>
+      <p>상하이 전용 · 한국어 입력/말하기 → 중국어 번역 → 고덕지도 검색</p>
+    </header>
+
+    <!-- 1. 한국어 입력 -->
+    <section class="card">
+      <div class="label-row">
+        <span>1. 상하이 목적지 입력 (한국어)</span>
+        <button type="button" class="clear-link" id="clearInputBtn">지우기</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="koInput" placeholder="예: 동방명주, 외탄, 예원, 난징동루" autocomplete="off" />
+        <button type="button" class="btn-mic" id="micBtn" title="음성으로 말하기">🎤</button>
+      </div>
+      <button type="button" class="btn-primary" id="translateBtn">중국어로 번역하기</button>
+
+      <div class="chips" id="presetChips">
+        <button type="button" class="chip" data-q="동방명주">동방명주</button>
+        <button type="button" class="chip" data-q="외탄">외탄</button>
+        <button type="button" class="chip" data-q="예원">예원</button>
+        <button type="button" class="chip" data-q="난징동루 보행가">난징동루</button>
+        <button type="button" class="chip" data-q="신천지">신천지</button>
+        <button type="button" class="chip" data-q="디즈니랜드">디즈니랜드</button>
+        <button type="button" class="chip" data-q="푸동 국제공항">푸동공항</button>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </section>
+
+    <!-- 2. 중국어 번역 결과 & 고덕지도 실행 -->
+    <section class="card">
+      <div class="label-row">
+        <span>2. 중국어 목적지 (직접 수정 가능)</span>
+      </div>
+      <div class="result-box">
+        <input type="text" id="zhInput" placeholder="번역된 중국어가 여기에 표시됩니다" />
+        <button type="button" class="btn-copy" id="copyBtn">복사</button>
+      </div>
+
+      <div class="mode-selector" id="modeSelector">
+        <button type="button" class="mode-btn active" data-mode="1">🚇 대중교통</button>
+        <button type="button" class="mode-btn" data-mode="2">🚶 도보</button>
+        <button type="button" class="mode-btn" data-mode="0">🚕 차량/택시</button>
+      </div>
+
+      <div class="action-grid">
+        <button type="button" class="btn-amap" id="openAmapSearchBtn">
+          🗺️ 고덕지도(Amap)에서 검색 열기
+        </button>
+        <button type="button" class="btn-amap-native" id="openAmapNavBtn">
+          🧭 모바일 고덕지도 앱 길찾기 바로 열기
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 최근 검색 기록 -->
+    <section class="card" id="historyCard" style="display: none;">
+      <div class="label-row">
+        <span>최근 검색</span>
+        <button type="button" class="clear-link" id="clearHistoryBtn">전체 삭제</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <!-- 4. 고덕지도 앱 화면 한국어 미니 가이드 -->
+    <section class="card">
+      <div class="label-row">
+        <span>📌 고덕지도(Amap) 버튼 한국어 뜻</span>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item"><span class="guide-zh">到这去</span><span>여기로 가기</span></div>
+        <div class="guide-item"><span class="guide-zh">路线</span><span>경로 / 길찾기</span></div>
+        <div class="guide-item"><span class="guide-zh">公交 / 地铁</span><span>버스 / 지하철</span></div>
+        <div class="guide-item"><span class="guide-zh">步行 / 打车</span><span>도보 / 택시</span></div>
+        <div class="guide-item"><span class="guide-zh">换乘</span><span>환승</span></div>
+        <div class="guide-item"><span class="guide-zh">出口 / 进站</span><span>출구 / 역 진입</span></div>
+        <div class="guide-item"><span class="guide-zh">开始导航</span><span>안내 시작</span></div>
+        <div class="guide-item"><span class="guide-zh">我的位置</span><span>내 현재 위치</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const koInput = document.getElementById("koInput");
+    const zhInput = document.getElementById("zhInput");
+    const micBtn = document.getElementById("micBtn");
+    const translateBtn = document.getElementById("translateBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearInputBtn = document.getElementById("clearInputBtn");
+    const openAmapSearchBtn = document.getElementById("openAmapSearchBtn");
+    const openAmapNavBtn = document.getElementById("openAmapNavBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const historyCard = document.getElementById("historyCard");
+    const historyList = document.getElementById("historyList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    let selectedMode = "1"; // 1: 대중교통, 2: 도보, 0: 차량
+    const HISTORY_KEY = "amap_ko_search_history_v1";
+
+    function setStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.classList.toggle("error", isError);
+    }
+
+    // 자주 찾는 여행지 칩 클릭
+    document.getElementById("presetChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      koInput.value = chip.dataset.q;
+      translateKoreanToChinese();
+    });
+
+    // 이동 수단 선택
+    document.getElementById("modeSelector").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn) return;
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedMode = btn.dataset.mode;
+    });
+
+    // 입력 지우기
+    clearInputBtn.addEventListener("click", () => {
+      koInput.value = "";
+      zhInput.value = "";
+      setStatus("");
+      koInput.focus();
+    });
+
+    // 음성 인식 (Web Speech API)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "ko-KR";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        micBtn.classList.add("listening");
+        setStatus("듣고 있습니다... 목적지를 말씀해 주세요.");
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        koInput.value = transcript;
+        setStatus(`음성 인식 완료: "${transcript}"`);
+        translateKoreanToChinese();
+      };
+
+      recognition.onerror = (event) => {
+        setStatus(`음성 인식 오류: ${event.error} (HTTPS 환경 또는 마이크 권한을 확인하세요)`, true);
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove("listening");
+      };
+
+      micBtn.addEventListener("click", () => {
+        try {
+          recognition.start();
+        } catch (err) {
+          recognition.stop();
+        }
+      });
+    } else {
+      micBtn.addEventListener("click", () => {
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isIOS) {
+          koInput.focus();
+          setStatus("아이폰은 입력창을 누른 뒤 키보드 아래 마이크(받아쓰기)를 이용해 주세요.");
+        } else {
+          setStatus("이 브라우저는 음성 인식을 지원하지 않습니다. 텍스트로 입력해 주세요.", true);
+        }
+      });
+    }
+
+    // 한국어 -> 중국어(간체) 번역 (상하이 범위 한정)
+    const SHANGHAI_ADCODE = "310000";
+
+    function ensureShanghaiKo(text) {
+      return /(상하이|상해)/.test(text) ? text : `상하이 ${text}`;
+    }
+
+    function ensureShanghaiZh(zhText) {
+      return zhText.includes("上海") ? zhText : `上海 ${zhText}`;
+    }
+
+    async function translateKoreanToChinese() {
+      const rawText = koInput.value.trim();
+      if (!rawText) {
+        setStatus("상하이 내 목적지를 입력해 주세요.", true);
+        koInput.focus();
+        return;
+      }
+
+      const queryKo = ensureShanghaiKo(rawText);
+      translateBtn.disabled = true;
+      setStatus("중국어로 번역 중 (상하이 기준)...");
+
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(queryKo)}&langpair=ko|zh-CN`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("번역 서버 응답 오류");
+
+        const data = await res.json();
+        const translatedRaw = data?.responseData?.translatedText?.trim();
+        if (!translatedRaw) throw new Error("번역 결과를 가져오지 못했습니다.");
+
+        const translated = ensureShanghaiZh(translatedRaw);
+        zhInput.value = translated;
+        setStatus("번역 완료! 아래 버튼으로 상하이 고덕지도를 열어보세요.");
+        saveHistory(rawText, translated);
+      } catch (err) {
+        setStatus(`번역 실패: ${err.message} (인터넷 연결을 확인해 주세요)`, true);
+      } finally {
+        translateBtn.disabled = false;
+      }
+    }
+
+    translateBtn.addEventListener("click", translateKoreanToChinese);
+    koInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") translateKoreanToChinese();
+    });
+
+    // 복사 버튼
+    copyBtn.addEventListener("click", async () => {
+      const val = zhInput.value.trim();
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        setStatus(`"${val}" 복사되었습니다.`);
+      } catch {
+        zhInput.select();
+        document.execCommand("copy");
+        setStatus(`"${val}" 복사되었습니다.`);
+      }
+    });
+
+    // 고덕지도 검색 열기 (상하이 범위 한정: city=310000 및 上海 접두어)
+    openAmapSearchBtn.addEventListener("click", () => {
+      const rawKeyword = zhInput.value.trim() || koInput.value.trim();
+      if (!rawKeyword) {
+        setStatus("먼저 목적지를 입력하거나 번역해 주세요.", true);
+        return;
+      }
+      const keyword = zhInput.value.trim()
+        ? ensureShanghaiZh(rawKeyword)
+        : ensureShanghaiKo(rawKeyword);
+      const searchUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(keyword)}&city=${SHANGHAI_ADCODE}&callnative=1`;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        window.location.href = searchUrl;
+      } else {
+        window.open(searchUrl, "_blank");
+      }
+    });
+
+    // 모바일 고덕지도 앱 길찾기 딥링크 (상하이 범위 한정, iOS/Android 구분)
+    openAmapNavBtn.addEventListener("click", () => {
+      const rawKeyword = zhInput.value.trim() || koInput.value.trim();
+      if (!rawKeyword) {
+        setStatus("먼저 목적지를 입력하거나 번역해 주세요.", true);
+        return;
+      }
+      const keyword = zhInput.value.trim()
+        ? ensureShanghaiZh(rawKeyword)
+        : ensureShanghaiKo(rawKeyword);
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isIOS) {
+        // iOS 고덕지도 전용 스킴: iosamap://path (t: 0=차량, 1=대중교통, 2=도보)
+        const iosLink = `iosamap://path?sourceApplication=map_search&dname=${encodeURIComponent(keyword)}&dev=0&t=${selectedMode}`;
+        const fallbackUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(keyword)}&city=${SHANGHAI_ADCODE}&callnative=1`;
+        window.location.href = iosLink;
+        setTimeout(() => {
+          if (!document.hidden) {
+            window.location.href = fallbackUrl;
+          }
+        }, 1500);
+      } else if (isAndroid) {
+        // Android 고덕지도 스킴: amapuri://route/plan
+        const androidLink = `amapuri://route/plan/?dname=${encodeURIComponent(keyword)}&t=${selectedMode}&dev=0`;
+        window.location.href = androidLink;
+      } else {
+        setStatus("PC에서는 상하이 범위로 고덕지도 웹 검색을 엽니다.");
+        const webUrl = `https://ditu.amap.com/search?query=${encodeURIComponent(keyword)}&city=${SHANGHAI_ADCODE}`;
+        window.open(webUrl, "_blank");
+      }
+    });
+
+    // 검색 기록 관리
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(ko, zh) {
+      try {
+        let items = loadHistory().filter((item) => item.ko !== ko);
+        items.unshift({ ko, zh });
+        items = items.slice(0, 6);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+        renderHistory();
+      } catch {
+        // iOS 사파리 개인정보 보호 모드 등 저장 제한 시 무시
+      }
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      if (items.length === 0) {
+        historyCard.style.display = "none";
+        return;
+      }
+      historyCard.style.display = "block";
+      historyList.innerHTML = "";
+      items.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `<span>${escapeHtml(item.ko)}</span><span>${escapeHtml(item.zh)}</span>`;
+        div.addEventListener("click", () => {
+          koInput.value = item.ko;
+          zhInput.value = item.zh;
+          setStatus("최근 검색을 불러왔습니다.");
+        });
+        historyList.appendChild(div);
+      });
+    }
+
+    clearHistoryBtn.addEventListener("click", () => {
+      try {
+        localStorage.removeItem(HISTORY_KEY);
+      } catch {}
+      renderHistory();
+    });
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
